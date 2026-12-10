@@ -42,7 +42,7 @@ Both keybinds can be changed in the vanilla controls screen under **UI Utils Rew
 
 ## Configuration
 
-The settings can be changed via YACL (accessible through Mod Menu, `/uiutils config` and the Open Settings keybind) or at `minecraft/config/ui_utils_reworked.json5`. Settings saved by UI Utils Updated (`ui_utils_updated.json5`) are taken over automatically the first time the mod starts.
+The settings can be changed via YACL (accessible through Mod Menu, `/uiutils config` and the Open Settings keybind) or at `minecraft/config/ui_utils_reworked.json5`.
 
 * Set `enabled` to `false` to turn the whole mod off. No buttons, overlay or chat box are shown, packets are no longer held back or blocked, delayed packets are dropped and resource packs are no longer bypassed. (true by default; every other option only applies while this is `true`)
 * Set `showContainerInfo` to `false` to hide the Sync Id and Revision overlay. (true by default)
@@ -51,65 +51,6 @@ The settings can be changed via YACL (accessible through Mod Menu, `/uiutils con
 * Set `resourcePackBypass` to `true` to tell servers that their required resource pack was downloaded and loaded, without actually downloading it. (false by default)
 * Set `forceDeny` to `true` to also bypass resource packs the server marks as optional. Try this if you still get kicked. (false by default, only affects packs if `resourcePackBypass` is set to `true`)
 * Use the Container Widgets list (`containerWidgets` in the config file) to choose which buttons are shown in container screens, books and lecterns, and in which order from top to bottom. Entries can be moved with the arrows, removed, and added back at the bottom. Only existing widgets can be added and each one is shown once. The possible entries are `CLOSE_WITHOUT_PACKET`, `DE_SYNC`, `SEND_PACKETS`, `DELAY_PACKETS`, `SAVE_GUI`, `DISCONNECT_AND_SEND_PACKETS`, `FABRICATE_PACKET`, `COPY_GUI_TITLE_JSON` and `CHAT_BOX`, which is also the default order.
-
-## Fabricate packet tutorial
-
-The **Fabricate packet** button opens a window with one tab per packet type: **Click Slot** and **Button Click**. The window may not work on macOS. The rest of the mod should.
-
-### Click Slot
-
-`ServerboundContainerClickPacket`s are what the client sends to the server when clicking any slot in a GUI (e.g. shift clicking an item).
-
-The **Click Slot** tab looks like this:
-
-![image](images/click_slot_packet.png)
-
-* Enter the **Sync Id** and **Revision** values you see in the in-game GUI.
-* Set **Slot** to the slot you would like to click (starting from 0). You can generally find the slot layout of common GUIs online, e.g. the double chest:
-
-  ![image](images/slots.png)
-
-* Set **Button** to 0 for a left-click or 1 for a right-click (0-8 and 40 are explained below).
-* Set **Action** to one of these options:
-
-  ![image](images/click_slot_actions.png)
-
-  * `PICKUP` puts the item in the slot on your cursor or vice versa.
-  * `QUICK_MOVE` is a shift click.
-  * `SWAP` acts as a hotbar or offhand swap: with **Button** set to 0-8 it swaps the item in **Slot** with that hotbar slot (starting from 0), with **Button** set to 40 it swaps it with your offhand.
-  * `CLONE` acts as a middle click to clone items (only works in creative mode).
-  * `THROW` drops the item in **Slot**.
-  * `QUICK_CRAFT` is a bit complicated, so you will have to experiment yourself or look into some code for it.
-  * `PICKUP_ALL` picks up all items matching the item on your cursor, as long as **Slot** is within the bounds of that GUI.
-* **Times to send** sets how many times the packet is sent when pressing **Send**.
-* The **Delay** checkbox makes the packet follow **Send packets** and **Delay packets** like a normal click.
-* **Send** (or pressing Enter in any field) sends the packet and tells you whether it was sent successfully.
-
-Example: clicking **Send** here drops the bedrock item on the ground.
-
-![image](images/click_slot_example.png)
-
-![image](images/click_slot_example_2.png)
-
-### Button Click
-
-`ServerboundContainerButtonClickPacket`s are what the client sends to the server when clicking a button in a GUI (e.g. clicking an enchantment in an enchantment table).
-
-The **Button Click** tab looks like this:
-
-![image](images/button_click_packet.png)
-
-* Enter the **Sync Id** you see in the in-game GUI.
-* Set **Button Id** to the button you would like to click (starting from 0).
-* **Times to send**, **Delay** and **Send** work like in the Click Slot tab.
-
-Example:
-
-![image](images/enchant.png)
-
-![image](images/enchant_2.png)
-
-![image](images/enchant_3.png)
 
 ## Compatibility
 
