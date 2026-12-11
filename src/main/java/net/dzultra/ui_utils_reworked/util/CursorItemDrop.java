@@ -33,10 +33,12 @@ public class CursorItemDrop {
         dropping = !dropping;
     }
 
-    // asked before the click reaches the widgets, so clicking the toggle itself never drops the item
+    // asked before the click reaches the widgets. Clicking the toggle itself never drops the item, whatever it is set to.
     public static boolean keepsItem(Screen screen, double mouseX, double mouseY) {
         LocalPlayer player = Minecraft.getInstance().player;
-        return !dropping && ModConfig.get().enabled && player != null && !player.containerMenu.getCarried().isEmpty()
-                && UiUtilsWidgets.isOverWidget(screen, mouseX, mouseY);
+        if (!ModConfig.get().enabled || player == null || player.containerMenu.getCarried().isEmpty()) {
+            return false;
+        }
+        return UiUtilsWidgets.isOverDropToggle(screen, mouseX, mouseY) || (!dropping && UiUtilsWidgets.isOverWidget(screen, mouseX, mouseY));
     }
 }

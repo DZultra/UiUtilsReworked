@@ -23,6 +23,7 @@ import net.minecraft.util.CommonColors;
 
 import javax.swing.SwingUtilities;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 // everything the mod adds to vanilla screens; the mixins only decide when these get called.
@@ -44,14 +45,22 @@ public final class UiUtilsWidgets {
             addWidgetColumn(screen, config.containerWidgets());
             // bottom left, outside the configurable column
             int bottom = (int) GuiScaling.toLayout(screen.height) - TOP - Button.DEFAULT_HEIGHT;
-            addToggle(screen, "drop_cursor_item", WIDE, bottom, CursorItemDrop::isDropping, CursorItemDrop::toggle);
+            screen.addRenderableWidget(new DropToggle(bottom));
         }
     }
 
     // whether the mouse is over one of the widgets the mod added to the screen
     public static boolean isOverWidget(Screen screen, double mouseX, double mouseY) {
+        return isOver(screen, mouseX, mouseY, child -> child instanceof ScaledButton || child instanceof ChatBox);
+    }
+
+    public static boolean isOverDropToggle(Screen screen, double mouseX, double mouseY) {
+        return isOver(screen, mouseX, mouseY, child -> child instanceof DropToggle);
+    }
+
+    private static boolean isOver(Screen screen, double mouseX, double mouseY, Predicate<GuiEventListener> filter) {
         for (GuiEventListener child : screen.children()) {
-            if ((child instanceof ScaledButton || child instanceof ChatBox) && child.isMouseOver(mouseX, mouseY)) {
+            if (filter.test(child) && child.isMouseOver(mouseX, mouseY)) {
                 return true;
             }
         }
@@ -197,5 +206,19 @@ public final class UiUtilsWidgets {
             toggle.run();
             button.setMessage(label.get());
         }));
+    }
+
+    // the "Drop cursor item" toggle; its own class so CursorItemDrop can tell that it was clicked
+    private static final class DropToggle extends ScaledButton {
+        private DropToggle(int y) {
+            super(LEFT, y, WIDE, label(), button -> {
+                CursorItemDrop.toggle();
+                button.setMessage(label());
+            });
+        }
+
+        private static Component label() {
+            return Component.translatable("ui_utils_reworked.button.drop_cursor_item", String.valueOf(CursorItemDrop.isDropping()));
+        }
     }
 }

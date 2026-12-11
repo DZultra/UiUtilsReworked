@@ -22,7 +22,7 @@ When you open any inventory or container, a column of buttons and a chat field a
 * **Copy GUI Title JSON** copies the title of the current GUI as JSON.
 * The **chat box** lets you chat or run commands while a GUI is open.
 
-In the bottom left corner, **Drop cursor item: true/false** sets whether clicking one of the mod's buttons or the chat box while an item is on your cursor drops that item (newer Minecraft versions do that) or keeps it on the cursor like the original UI-Utils did. It is off by default and reset when you leave a server or restart the game.
+In the bottom left corner, **Drop cursor item: true/false** sets whether clicking one of the mod's buttons or the chat box while an item is on your cursor drops that item (newer Minecraft versions do that) or keeps it on the cursor like the original UI-Utils did. Clicking the toggle itself never drops the item. It is off by default and reset when you leave a server or restart the game.
 
 To the right of the buttons, **Sync Id** and **Revision** show the numbers the client and server use to keep GUI packets in sync. You need them for the Fabricate packet window, and they can be hidden in the settings.
 
