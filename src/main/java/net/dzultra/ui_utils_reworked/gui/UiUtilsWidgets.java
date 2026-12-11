@@ -3,6 +3,7 @@ package net.dzultra.ui_utils_reworked.gui;
 import com.google.gson.Gson;
 import com.mojang.serialization.JsonOps;
 import net.dzultra.ui_utils_reworked.util.ChatMessages;
+import net.dzultra.ui_utils_reworked.util.CursorItemDrop;
 import net.dzultra.ui_utils_reworked.util.SavedScreen;
 import net.dzultra.ui_utils_reworked.util.UiPackets;
 import net.dzultra.ui_utils_reworked.UiUtilsReworkedClient;
@@ -10,6 +11,8 @@ import net.dzultra.ui_utils_reworked.config.ModConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
@@ -39,7 +42,20 @@ public final class UiUtilsWidgets {
         ModConfig config = ModConfig.get();
         if (config.enabled && config.containerScreens) {
             addWidgetColumn(screen, config.containerWidgets());
+            // bottom left, outside the configurable column
+            int bottom = (int) GuiScaling.toLayout(screen.height) - TOP - Button.DEFAULT_HEIGHT;
+            addToggle(screen, "drop_cursor_item", WIDE, bottom, CursorItemDrop::isDropping, CursorItemDrop::toggle);
         }
+    }
+
+    // whether the mouse is over one of the widgets the mod added to the screen
+    public static boolean isOverWidget(Screen screen, double mouseX, double mouseY) {
+        for (GuiEventListener child : screen.children()) {
+            if ((child instanceof ScaledButton || child instanceof ChatBox) && child.isMouseOver(mouseX, mouseY)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void addBookWidgets(Screen screen) {
@@ -107,8 +123,8 @@ public final class UiUtilsWidgets {
                         player.connection.send(new ServerboundContainerClosePacket(player.containerMenu.containerId));
                     }
                 });
-                case SEND_PACKETS -> addToggle(screen, "send_packets", y, UiPackets::isSending, UiPackets::toggleSending);
-                case DELAY_PACKETS -> addToggle(screen, "delay_packets", y, UiPackets::isDelaying, () -> toggleDelay(mc));
+                case SEND_PACKETS -> addToggle(screen, "send_packets", WIDTH, y, UiPackets::isSending, UiPackets::toggleSending);
+                case DELAY_PACKETS -> addToggle(screen, "delay_packets", WIDTH, y, UiPackets::isDelaying, () -> toggleDelay(mc));
                 // reopened with the "Restore Screen" key
                 case SAVE_GUI -> addButton(screen, "save_gui", WIDTH, y, () -> SavedScreen.save(mc));
                 // the delayed packets and the disconnect reach the server back to back, which can cause race conditions on some servers
@@ -175,9 +191,9 @@ public final class UiUtilsWidgets {
         screen.addRenderableWidget(new ScaledButton(LEFT, y, width, Component.translatable("ui_utils_reworked.button." + key), _ -> onPress.run()));
     }
 
-    private static void addToggle(Screen screen, String key, int y, Supplier<Boolean> state, Runnable toggle) {
+    private static void addToggle(Screen screen, String key, int width, int y, Supplier<Boolean> state, Runnable toggle) {
         Supplier<Component> label = () -> Component.translatable("ui_utils_reworked.button." + key, String.valueOf(state.get()));
-        screen.addRenderableWidget(new ScaledButton(LEFT, y, WIDTH, label.get(), button -> {
+        screen.addRenderableWidget(new ScaledButton(LEFT, y, width, label.get(), button -> {
             toggle.run();
             button.setMessage(label.get());
         }));

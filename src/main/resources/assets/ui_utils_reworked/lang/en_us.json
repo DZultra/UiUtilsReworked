@@ -65,6 +65,7 @@
   "ui_utils_reworked.button.copy_gui_title_json": "Copy GUI Title JSON",
   "ui_utils_reworked.button.disconnect": "Disconnect",
   "ui_utils_reworked.button.client_wake_up": "Client wake up",
+  "ui_utils_reworked.button.drop_cursor_item": "Drop cursor item: %s",
 
   "ui_utils_reworked.chat_box": "Chat ...",
   "ui_utils_reworked.container_info.sync_id": "Sync Id: %s",

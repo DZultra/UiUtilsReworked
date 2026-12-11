@@ -4,6 +4,7 @@ import net.dzultra.ui_utils_reworked.commands.ModCommands;
 import net.dzultra.ui_utils_reworked.config.ModConfig;
 import net.dzultra.ui_utils_reworked.keybinds.KeybindHandler;
 import net.dzultra.ui_utils_reworked.keybinds.ModKeybinds;
+import net.dzultra.ui_utils_reworked.util.CursorItemDrop;
 import net.dzultra.ui_utils_reworked.util.SavedScreen;
 import net.dzultra.ui_utils_reworked.util.UiPackets;
 import net.fabricmc.api.ClientModInitializer;
@@ -22,6 +23,7 @@ public class UiUtilsReworkedClient implements ClientModInitializer {
         KeybindHandler.register();
         UiPackets.register();
         SavedScreen.register();
+        CursorItemDrop.register();
         ModCommands.registerCommands();
 
         // Minecraft's Main forces headless mode, but AWT only reads the property once it is first used,
@@ -37,6 +39,7 @@ public class UiUtilsReworkedClient implements ClientModInitializer {
         ModConfig.get().enabled = enabled;
         if (!enabled) {
             UiPackets.reset();
+            CursorItemDrop.reset();
         }
     }
 }
