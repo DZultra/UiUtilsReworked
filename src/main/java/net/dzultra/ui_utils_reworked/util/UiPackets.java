@@ -1,6 +1,7 @@
-package net.dzultra.ui_utils_reworked;
+package net.dzultra.ui_utils_reworked.util;
 
 import io.netty.channel.Channel;
+import net.dzultra.ui_utils_reworked.UiUtilsReworkedClient;
 import net.dzultra.ui_utils_reworked.config.ModConfig;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -14,7 +15,7 @@ import java.util.function.Consumer;
 
 // container click and button click packets, which the "Send packets" / "Delay packets" toggles apply to.
 // Only touched from the game thread.
-public final class UiPackets {
+public class UiPackets {
     private static boolean sending = true;
     private static boolean delaying = false;
     private static final List<Packet<?>> delayed = new ArrayList<>();
@@ -22,7 +23,7 @@ public final class UiPackets {
     private UiPackets() {
     }
 
-    static void register() {
+    public static void register() {
         ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> {
             // delayed packets from one server must never reach the next one, even when the toggles are kept
             delayed.clear();
@@ -33,7 +34,7 @@ public final class UiPackets {
         });
     }
 
-    static void reset() {
+    public static void reset() {
         sending = true;
         delaying = false;
         delayed.clear();

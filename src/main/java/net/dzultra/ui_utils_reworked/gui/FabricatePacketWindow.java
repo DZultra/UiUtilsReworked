@@ -1,7 +1,7 @@
 package net.dzultra.ui_utils_reworked.gui;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
-import net.dzultra.ui_utils_reworked.UiPackets;
+import net.dzultra.ui_utils_reworked.util.UiPackets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.HashedStack;

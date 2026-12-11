@@ -1,11 +1,11 @@
-package net.dzultra.ui_utils_reworked;
+package net.dzultra.ui_utils_reworked.util;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-public final class ChatMessages {
+public class ChatMessages {
     private static final int ACCENT = 0x5B9BD5;
 
     private ChatMessages() {

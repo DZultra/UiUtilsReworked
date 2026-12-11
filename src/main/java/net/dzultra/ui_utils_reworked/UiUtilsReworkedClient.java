@@ -1,14 +1,17 @@
 package net.dzultra.ui_utils_reworked;
 
+import net.dzultra.ui_utils_reworked.commands.ModCommands;
 import net.dzultra.ui_utils_reworked.config.ModConfig;
 import net.dzultra.ui_utils_reworked.keybinds.KeybindHandler;
 import net.dzultra.ui_utils_reworked.keybinds.ModKeybinds;
+import net.dzultra.ui_utils_reworked.util.SavedScreen;
+import net.dzultra.ui_utils_reworked.util.UiPackets;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public final class UiUtilsReworkedClient implements ClientModInitializer {
+public class UiUtilsReworkedClient implements ClientModInitializer {
     public static final String MOD_ID = "ui_utils_reworked";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
@@ -19,7 +22,7 @@ public final class UiUtilsReworkedClient implements ClientModInitializer {
         KeybindHandler.register();
         UiPackets.register();
         SavedScreen.register();
-        UiUtilsCommand.register();
+        ModCommands.registerCommands();
 
         // Minecraft's Main forces headless mode, but AWT only reads the property once it is first used,
         // so turning it off here is still early enough for the "Fabricate packet" windows

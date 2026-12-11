@@ -1,4 +1,4 @@
-package net.dzultra.ui_utils_reworked;
+package net.dzultra.ui_utils_reworked.util;
 
 import net.dzultra.ui_utils_reworked.config.ModConfig;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -8,14 +8,14 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.jetbrains.annotations.Nullable;
 
 // the gui stored by "Save GUI" and reopened with the "Restore Screen" key
-public final class SavedScreen {
+public class SavedScreen {
     private static @Nullable Screen screen;
     private static @Nullable AbstractContainerMenu menu;
 
     private SavedScreen() {
     }
 
-    static void register() {
+    public static void register() {
         // a gui from one server must never be reopened on the next one
         ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> {
             screen = null;

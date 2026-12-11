@@ -1,9 +1,9 @@
-package net.dzultra.ui_utils_reworked;
+package net.dzultra.ui_utils_reworked.util;
 
 import net.dzultra.ui_utils_reworked.config.ModConfig;
 import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket;
 
-public final class ResourcePackBypass {
+public class ResourcePackBypass {
     private ResourcePackBypass() {}
 
     public static boolean shouldBypass(ClientboundResourcePackPushPacket packet) {

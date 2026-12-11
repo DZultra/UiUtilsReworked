@@ -2,9 +2,9 @@ package net.dzultra.ui_utils_reworked.gui;
 
 import com.google.gson.Gson;
 import com.mojang.serialization.JsonOps;
-import net.dzultra.ui_utils_reworked.ChatMessages;
-import net.dzultra.ui_utils_reworked.SavedScreen;
-import net.dzultra.ui_utils_reworked.UiPackets;
+import net.dzultra.ui_utils_reworked.util.ChatMessages;
+import net.dzultra.ui_utils_reworked.util.SavedScreen;
+import net.dzultra.ui_utils_reworked.util.UiPackets;
 import net.dzultra.ui_utils_reworked.UiUtilsReworkedClient;
 import net.dzultra.ui_utils_reworked.config.ModConfig;
 import net.minecraft.client.Minecraft;

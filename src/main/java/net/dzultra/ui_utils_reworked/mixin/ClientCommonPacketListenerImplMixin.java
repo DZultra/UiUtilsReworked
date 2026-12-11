@@ -1,6 +1,6 @@
 package net.dzultra.ui_utils_reworked.mixin;
 
-import net.dzultra.ui_utils_reworked.ResourcePackBypass;
+import net.dzultra.ui_utils_reworked.util.ResourcePackBypass;
 import net.dzultra.ui_utils_reworked.UiUtilsReworkedClient;
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.network.chat.Component;

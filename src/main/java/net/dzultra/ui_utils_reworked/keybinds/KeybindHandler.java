@@ -1,6 +1,6 @@
 package net.dzultra.ui_utils_reworked.keybinds;
 
-import net.dzultra.ui_utils_reworked.SavedScreen;
+import net.dzultra.ui_utils_reworked.util.SavedScreen;
 import net.dzultra.ui_utils_reworked.config.ConfigScreenFactory;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.gui.Gui;

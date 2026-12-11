@@ -1,6 +1,6 @@
 package net.dzultra.ui_utils_reworked.mixin;
 
-import net.dzultra.ui_utils_reworked.UiPackets;
+import net.dzultra.ui_utils_reworked.util.UiPackets;
 import io.netty.channel.ChannelFutureListener;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
