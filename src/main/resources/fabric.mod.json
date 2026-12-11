@@ -3,14 +3,14 @@
   "id": "ui_utils_reworked",
   "version": "${version}",
   "name": "UI Utils Reworked",
-  "description": "A client-side mod for debugging server plugin GUIs. A rework of the original UI-Utils mod.",
+  "description": "A client-side mod for debugging server plugin GUIs. A rework of the original UI-Utils mod with additional features.",
   "authors": [
     "DZultra"
   ],
   "contact": {
-    "homepage": "https://modrinth.com/project/ui-utils-updated",
-    "sources": "https://github.com/DZultra/UiUtilsUpdated",
-    "issues": "https://github.com/DZultra/UiUtilsUpdated/issues"
+    "homepage": "https://modrinth.com/project/uiutilsreworked",
+    "sources": "https://github.com/DZultra/UiUtilsReworked",
+    "issues": "https://github.com/DZultra/UiUtilsReworked/issues"
   },
   "license": "MIT",
   "icon": "assets/ui_utils_reworked/icon.png",
@@ -32,10 +32,6 @@
     "java": ">=25",
     "fabric-api": ">=${fabric_api_version}",
     "yet_another_config_lib_v3": ">=${yacl}"
-  },
-  "breaks": {
-    "ui-utils": "*",
-    "uiutils": "*"
   },
   "suggests": {
     "modmenu": ">=${mod_menu}"
