@@ -10,7 +10,6 @@ import net.dzultra.ui_utils_reworked.config.ModConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
@@ -23,7 +22,8 @@ import javax.swing.SwingUtilities;
 import java.util.List;
 import java.util.function.Supplier;
 
-// everything the mod adds to vanilla screens; the mixins only decide when these get called
+// everything the mod adds to vanilla screens; the mixins only decide when these get called.
+// Positions and sizes are for GUI scale 3; the widgets keep that size on screen at every GUI scale (see GuiScaling).
 public final class UiUtilsWidgets {
     private static final Gson GSON = new Gson();
     private static final int LEFT = 5;
@@ -135,10 +135,13 @@ public final class UiUtilsWidgets {
         if (!config.enabled || !config.showContainerInfo || player == null) {
             return;
         }
+        // scaled like the widgets next to it
+        GuiScaling.begin(graphics);
         graphics.text(font, Component.translatable("ui_utils_reworked.container_info.sync_id", player.containerMenu.containerId),
                 200, row(0), CommonColors.WHITE, false);
         graphics.text(font, Component.translatable("ui_utils_reworked.container_info.revision", player.containerMenu.getStateId()),
                 200, row(1), CommonColors.WHITE, false);
+        GuiScaling.end(graphics);
     }
 
     private static void toggleDelay(Minecraft mc) {
@@ -169,15 +172,14 @@ public final class UiUtilsWidgets {
     }
 
     private static void addButton(Screen screen, String key, int width, int y, Runnable onPress) {
-        screen.addRenderableWidget(Button.builder(Component.translatable("ui_utils_reworked.button." + key), _ -> onPress.run())
-                .width(width).pos(LEFT, y).build());
+        screen.addRenderableWidget(new ScaledButton(LEFT, y, width, Component.translatable("ui_utils_reworked.button." + key), _ -> onPress.run()));
     }
 
     private static void addToggle(Screen screen, String key, int y, Supplier<Boolean> state, Runnable toggle) {
         Supplier<Component> label = () -> Component.translatable("ui_utils_reworked.button." + key, String.valueOf(state.get()));
-        screen.addRenderableWidget(Button.builder(label.get(), button -> {
+        screen.addRenderableWidget(new ScaledButton(LEFT, y, WIDTH, label.get(), button -> {
             toggle.run();
             button.setMessage(label.get());
-        }).width(WIDTH).pos(LEFT, y).build());
+        }));
     }
 }
