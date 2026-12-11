@@ -1,0 +1,5 @@
+accessWidener	v1	official
+# UiUtilsWidgets adds buttons to screens it does not own
+accessible method net/minecraft/client/gui/screens/Screen addRenderableWidget (Lnet/minecraft/client/gui/components/events/GuiEventListener;)Lnet/minecraft/client/gui/components/events/GuiEventListener;
+# UiPackets.sendDirectly
+accessible field net/minecraft/network/Connection channel Lio/netty/channel/Channel;

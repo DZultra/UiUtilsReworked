@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.dzultra.ui_utils_reworked.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AbstractContainerScreenMixin",
+    "AbstractRecipeBookScreenMixin",
+    "AbstractSignEditScreenMixin",
+    "BookScreenMixin",
+    "ClientCommonPacketListenerImplMixin",
+    "ConnectionMixin",
+    "CreativeModeInventoryScreenMixin",
+    "InBedChatScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

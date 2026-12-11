@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "ui_utils_reworked",
+  "version": "${version}",
+  "name": "UI Utils Reworked",
+  "description": "A client-side mod for debugging server plugin GUIs. A rework of the original UI-Utils mod.",
+  "authors": [
+    "DZultra"
+  ],
+  "contact": {
+    "homepage": "https://modrinth.com/project/ui-utils-updated",
+    "sources": "https://github.com/DZultra/UiUtilsUpdated",
+    "issues": "https://github.com/DZultra/UiUtilsUpdated/issues"
+  },
+  "license": "CC-BY-NC-SA-4.0",
+  "icon": "assets/ui_utils_reworked/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "net.dzultra.ui_utils_reworked.UiUtilsReworkedClient"
+    ],
+    "modmenu": [
+      "net.dzultra.ui_utils_reworked.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "ui_utils_reworked.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~${proper_mc_version}",
+    "java": ">=25",
+    "fabric-api": ">=${fabric_api_version}",
+    "yet_another_config_lib_v3": ">=${yacl}"
+  },
+  "breaks": {
+    "ui-utils": "*",
+    "uiutils": "*"
+  },
+  "suggests": {
+    "modmenu": ">=${mod_menu}"
+  },
+  "accessWidener": "ui_utils_reworked.accesswidener"
+}
