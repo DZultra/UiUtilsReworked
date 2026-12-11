@@ -1,10 +1,10 @@
 # Terms of Use – UI Utils Reworked
 
-*Last updated: 10 December 2026*
+*Last updated: 11 December 2026*
 
 These terms apply to **UI Utils Reworked** (the "Mod"), a client-side [Fabric](https://fabricmc.net/) mod for Minecraft: Java Edition, developed and published free of charge as a hobby project by **DZultra** ("I", "me"). The Mod is a rework of the original UI-Utils mod.
 
-The Mod is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0, see [LICENSE](LICENSE)). These terms do not restrict any right that license grants you. They explain what the Mod is for, what I expect from people who use it and how liability is handled. Where these terms and the LICENSE differ on your right to use, copy, modify or distribute the code, the LICENSE applies.
+The Mod is licensed under the MIT License (see [LICENSE](LICENSE)). These terms do not restrict any right that license grants you. They explain what the Mod is for, what I expect from people who use it and how liability is handled. Where these terms and the LICENSE differ on your right to use, copy, modify or distribute the code, the LICENSE applies.
 
 ## 1. Scope and acceptance
 
@@ -60,7 +60,7 @@ Videos, websites, communities, advertisements, reuploads and individuals may des
 
 Please download the Mod only from these official sources. Reuploads elsewhere may be outdated or modified, including with malicious code.
 
-Under the license, anyone sharing the Mod or a modified version must credit me, link the license, indicate any changes, share modified versions under the same license, and must not use it for commercial purposes. Please also make clear that a modified version is not the official Mod, and do not present it as mine.
+Under the license, anyone sharing the Mod, a modified version or a substantial part of it must include my copyright notice and the license text. Please also make clear that a modified version is not the official Mod, and do not present it as mine.
 
 ## 6. No affiliation
 

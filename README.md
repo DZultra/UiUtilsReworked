@@ -67,6 +67,6 @@ The settings can be changed via YACL (accessible through Mod Menu, `/uiutils con
 
 ## License & Terms
 
-UI Utils Reworked is licensed under [CC BY-NC-SA 4.0](LICENSE): you may share and adapt it for non-commercial purposes, as long as you credit the original, indicate your changes and share your version under the same license. Using the mod is subject to the [Terms of Use](TERMS.md).
+UI Utils Reworked is licensed under the [MIT License](LICENSE): you may use, copy, modify and distribute it, including commercially, as long as you include the copyright notice and the license text. Using the mod is subject to the [Terms of Use](TERMS.md).
 
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
