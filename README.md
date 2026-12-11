@@ -21,11 +21,11 @@ When you open any inventory or container, a column of buttons and a chat field a
 * **Delay packets: true/false** holds those packets back while it is on and sends them all at once when it is turned off.
 * **Save GUI** stores your current GUI. Press the **Restore Screen** key (`V` by default) to reopen it.
 * **Disconnect and send packets** sends all delayed packets and disconnects right afterwards (this can cause race conditions on non-vanilla servers).
-* **Fabricate packet** opens a window to build your own click packets (see the [tutorial](#fabricate-packet-tutorial)).
+* **Fabricate packet** opens a window to build your own click and button click packets.
 * **Copy GUI Title JSON** copies the title of the current GUI as JSON.
 * The **chat box** lets you chat or run commands while a GUI is open.
 
-To the right of the buttons, **Sync Id** and **Revision** show the numbers the client and server use to keep GUI packets in sync. You need them for the [Fabricate packet](#fabricate-packet-tutorial) windows, and they can be hidden in the settings.
+To the right of the buttons, **Sync Id** and **Revision** show the numbers the client and server use to keep GUI packets in sync. You need them for the Fabricate packet window, and they can be hidden in the settings.
 
 Books and lecterns get the same buttons. The sign editor gets **Close without packet** (closes the sign without sending its text) and **Disconnect**, and the in-bed screen gets **Client wake up** (wakes you up client-side only).
 
