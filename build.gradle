@@ -1,5 +1,6 @@
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'com.modrinth.minotaur' version "2.10.0"
 }
 
 loom {
@@ -71,3 +72,231 @@ tasks.withType(Jar).configureEach {
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
 }
+
+// Custom AI-made gradle Tasks for Github and Modrinth publishing
+def githubRepository = "DZultra/UiUtilsReworked"
+def releaseSummaryFile = layout.projectDirectory.file("release-summary.md")
+def releaseSummary = providers.fileContents(releaseSummaryFile).asBytes.map { new String(it, "UTF-8").trim() }
+def releaseUrl = "https://github.com/${githubRepository}/releases/tag/${project.version}"
+// The Modrinth page description; README.md is GitHub's (it uses GitHub-only syntax and relative links).
+// Every {{name}} in it is replaced with the property of that name from gradle.properties.
+def modrinthBody = providers.fileContents(layout.projectDirectory.file("MODRINTH.md")).asBytes.map { bytes ->
+	new String(bytes, "UTF-8").replaceAll(/\{\{\s*([A-Za-z0-9_.-]+)\s*}}/) { match, String name ->
+		def value = project.findProperty(name)
+		if (value == null) {
+			throw new GradleException("MODRINTH.md uses {{${name}}}, but gradle.properties has no property '${name}'.")
+		}
+		return value.toString()
+	}
+}
+def modrinthToken = providers.environmentVariable("MODRINTH_TOKEN")
+
+def checkModrinthToken = { Provider<String> token ->
+	if (token.getOrElse("").isBlank()) {
+		throw new GradleException("The MODRINTH_TOKEN environment variable is not set. Set it to a Modrinth personal access token with the \"Create versions\" and \"Write projects\" permissions.")
+	}
+}
+def checkModrinthBody = { Provider<String> body ->
+	if (body.getOrElse("").isBlank()) {
+		throw new GradleException("MODRINTH.md is missing or empty. It holds the description of the Modrinth page.")
+	}
+}
+
+modrinth {
+	projectId = "uiutilsreworked"
+	versionNumber = project.version.toString()
+	versionName = "Release ${project.version}"
+	versionType = "release"
+	environment = "client_only"
+	gameVersions = [project.proper_mc_version]
+	loaders = ["fabric"]
+	uploadFile = tasks.named("jar")
+	changelog = releaseSummary.map { "Summary:\n---\n${it}\n\nDetailed Changelog:\n---\n${releaseUrl}".toString() }
+	syncBodyFrom = modrinthBody
+	dependencies {
+		required.project "fabric-api"
+		required.version "yacl", project.yacl
+		optional.version "modmenu", project.mod_menu
+	}
+}
+
+def validateModrinthRelease = tasks.register("validateModrinthRelease") {
+	group = "publishing"
+	description = "Checks that the Modrinth token, the release summary and MODRINTH.md are set"
+
+	doLast {
+		checkModrinthToken(modrinthToken)
+		if (releaseSummary.getOrElse("").isEmpty()) {
+			throw new GradleException("release-summary.md is missing or empty. Write the summary of this release as short bullet points into release-summary.md in the project root.")
+		}
+		// Checked here too, so a release doesn't fail after the upload
+		checkModrinthBody(modrinthBody)
+	}
+}
+
+tasks.named("compileJava") { mustRunAfter validateModrinthRelease }
+tasks.named("processResources") { mustRunAfter validateModrinthRelease }
+
+tasks.named("modrinth") {
+	dependsOn validateModrinthRelease, "build"
+}
+
+tasks.named("modrinthSyncBody") {
+	description = "Replaces the description of the Modrinth page with MODRINTH.md"
+	// Only after a successful upload, if both run
+	mustRunAfter "modrinth"
+	doFirst {
+		checkModrinthToken(modrinthToken)
+		checkModrinthBody(modrinthBody)
+	}
+}
+
+tasks.register("publishModrinth") {
+	group = "publishing"
+	description = "Builds the mod, uploads it to Modrinth and updates the page description from MODRINTH.md"
+	dependsOn "modrinth", "modrinthSyncBody"
+}
+
+abstract class GithubTask extends DefaultTask {
+	@Internal
+	abstract Property<String> getReleaseVersion()
+
+	@Internal
+	abstract Property<String> getRepository()
+
+	@Internal
+	abstract DirectoryProperty getProjectDirectory()
+
+	@Internal
+	ProviderFactory providerFactory
+
+	protected String run(String... command) {
+		return runAllowing(null, command)
+	}
+
+	/** Runs the command; returns null instead of failing if its error output contains allowedError. */
+	protected String runAllowing(String allowedError, String... command) {
+		def output = providerFactory.exec {
+			it.workingDir = projectDirectory.get().asFile
+			it.commandLine = command.toList()
+			it.ignoreExitValue = true
+		}
+		if (output.result.get().exitValue != 0) {
+			def error = output.standardError.asText.get().trim()
+			if (allowedError != null && error.contains(allowedError)) {
+				return null
+			}
+			throw new GradleException("'${command.take(3).join(" ")}' failed: ${error}")
+		}
+		return new String(output.standardOutput.asBytes.get(), "UTF-8").trim()
+	}
+}
+
+@UntrackedTask(because = "Depends on the git history and the releases on GitHub")
+abstract class GenerateGithubReleaseNotes extends GithubTask {
+	@Internal
+	abstract Property<String> getSummary()
+
+	@OutputFile
+	abstract RegularFileProperty getNotesFile()
+
+	@TaskAction
+	void generate() {
+		def summaryText = summary.getOrElse("")
+		if (summaryText.isEmpty()) {
+			throw new GradleException("release-summary.md is missing or empty. Write the summary of this release as short bullet points into release-summary.md in the project root.")
+		}
+
+		// Tags of releases are created on GitHub, so they may not exist locally yet
+		run("git", "fetch", "--quiet", "--tags", "origin")
+		// Before the first release the notes cover the whole history
+		def lastRelease = runAllowing("release not found", "gh", "release", "view", "--repo", repository.get(), "--json", "tagName", "--jq", ".tagName")
+		def range = lastRelease == null ? "HEAD" : "refs/tags/${lastRelease}..HEAD".toString()
+		def since = lastRelease == null ? "the first commit" : lastRelease
+
+		// Every line of every commit since the last release, newest commit first
+		def changes = run("git", "log", "--no-merges", "--format=%B", range)
+				.readLines()
+				.collect { it.trim() }
+				.findAll { !it.isEmpty() && !it.toLowerCase().startsWith("co-authored-by:") }
+				.collect { "* " + it.replaceFirst(/^[*-]\s+/, "") }
+		if (changes.isEmpty()) {
+			throw new GradleException("There are no commits since the last release (${since}).")
+		}
+
+		def notes = "Summary:\n---\n${summaryText}\n\nDetailed Changelog:\n---\n${changes.join("\n")}\n"
+		notesFile.get().asFile.setText(notes.toString(), "UTF-8")
+		logger.lifecycle("Release notes for ${releaseVersion.get()} (changes since ${since}):\n\n${notes}")
+	}
+}
+
+@UntrackedTask(because = "Depends on the state of the git repository")
+abstract class ValidateGithubRelease extends GithubTask {
+	@TaskAction
+	void validate() {
+		def version = releaseVersion.get()
+		if (!run("git", "tag", "--list", version).isEmpty()) {
+			throw new GradleException("The tag ${version} already exists. Bump the version in gradle.properties.")
+		}
+		if (!run("git", "status", "--porcelain").isEmpty()) {
+			throw new GradleException("There are uncommitted changes. Commit and push them first, so the released jar matches the tagged commit.")
+		}
+		if (run("git", "branch", "--remotes", "--contains", "HEAD").isEmpty()) {
+			throw new GradleException("The current commit is not on GitHub yet. Push it first.")
+		}
+	}
+}
+
+@UntrackedTask(because = "Creates a release on GitHub")
+abstract class PublishGithubRelease extends GithubTask {
+	@InputFile
+	abstract RegularFileProperty getNotesFile()
+
+	@InputFiles
+	abstract ConfigurableFileCollection getAssets()
+
+	@TaskAction
+	void publish() {
+		def version = releaseVersion.get()
+		def command = ["gh", "release", "create", version,
+					   "--repo", repository.get(),
+					   "--target", run("git", "rev-parse", "HEAD"),
+					   "--title", "Release " + version,
+					   "--notes-file", notesFile.get().asFile.path]
+		command.addAll(assets.files.collect { it.path })
+		logger.lifecycle("Published " + run(command as String[]))
+	}
+}
+
+tasks.withType(GithubTask).configureEach {
+	group = "publishing"
+	releaseVersion = project.version.toString()
+	repository = githubRepository
+	projectDirectory = layout.projectDirectory
+	providerFactory = providers
+}
+
+def generateGithubReleaseNotes = tasks.register("generateGithubReleaseNotes", GenerateGithubReleaseNotes) {
+	description = "Previews the GitHub release notes without publishing anything"
+	summary = releaseSummary
+	notesFile = layout.buildDirectory.file("github-release-notes.md")
+}
+
+def validateGithubRelease = tasks.register("validateGithubRelease", ValidateGithubRelease) {
+	description = "Checks that the version is new and that everything is committed and pushed"
+	// Generating the notes fetches the tags and remote branches checked here
+	dependsOn generateGithubReleaseNotes
+}
+
+tasks.named("compileJava") { mustRunAfter validateGithubRelease }
+tasks.named("processResources") { mustRunAfter validateGithubRelease }
+
+def publishGithub = tasks.register("publishGithub", PublishGithubRelease) {
+	description = "Builds the mod and creates a GitHub release with the jars"
+	dependsOn validateGithubRelease, "build"
+	notesFile = generateGithubReleaseNotes.flatMap { it.notesFile }
+	assets.from(tasks.named("jar"), tasks.named("sourcesJar"))
+}
+
+// The Modrinth changelog links to the GitHub release, so create that one first
+tasks.named("modrinth") { mustRunAfter publishGithub }
