@@ -75,9 +75,22 @@ tasks.withType(JavaCompile).configureEach {
 
 // Custom AI-made gradle Tasks for Github and Modrinth publishing
 def githubRepository = "DZultra/UiUtilsReworked"
+
+// Release channels: the "latest" branch holds the current stable Minecraft version. Branches for an upcoming
+// Minecraft version (snapshots, pre-releases, release candidates) only get GitHub pre-releases; Modrinth only gets
+// builds for stable Minecraft versions, from "latest" or from a branch named after that version (fixes for an older one).
+def stableBranchName = "latest"
+def minecraftVersion = project.minecraft_version.toString()
+// "26.4" and "26.4.1" are stable; "26.4.1-rc-1", "26.5-pre-1", "26.5-snapshot-1" and "26w14a" are not
+def isStableMinecraft = minecraftVersion ==~ /\d+(\.\d+)+/
+// One mod version can be released for several Minecraft versions, so tags and version numbers name both
+def releaseTagName = "${project.version}+${minecraftVersion}".toString()
+def releaseTitleText = "Release ${project.version} for Minecraft ${minecraftVersion}".toString()
+def releaseUrl = "https://github.com/${githubRepository}/releases/tag/${releaseTagName.replace("+", "%2B")}"
+def currentBranch = providers.exec { commandLine "git", "rev-parse", "--abbrev-ref", "HEAD" }.standardOutput.asText.map { it.trim() }
+
 def releaseSummaryFile = layout.projectDirectory.file("release-summary.md")
 def releaseSummary = providers.fileContents(releaseSummaryFile).asBytes.map { new String(it, "UTF-8").trim() }
-def releaseUrl = "https://github.com/${githubRepository}/releases/tag/${project.version}"
 // The Modrinth page description; README.md is GitHub's (it uses GitHub-only syntax and relative links).
 // Every {{name}} in it is replaced with the property of that name from gradle.properties.
 def modrinthBody = providers.fileContents(layout.projectDirectory.file("MODRINTH.md")).asBytes.map { bytes ->
@@ -91,6 +104,15 @@ def modrinthBody = providers.fileContents(layout.projectDirectory.file("MODRINTH
 }
 def modrinthToken = providers.environmentVariable("MODRINTH_TOKEN")
 
+def checkModrinthChannel = {
+	if (!isStableMinecraft) {
+		throw new GradleException("Minecraft ${minecraftVersion} is not a stable release, and Modrinth only gets stable ones. Use publishGithub, which makes a GitHub pre-release.")
+	}
+	def branch = currentBranch.get()
+	if (branch != stableBranchName && branch != minecraftVersion) {
+		throw new GradleException("Modrinth releases are made from the '${stableBranchName}' branch (or from a branch named after the stable Minecraft version, '${minecraftVersion}'), but this is '${branch}'.")
+	}
+}
 def checkModrinthToken = { Provider<String> token ->
 	if (token.getOrElse("").isBlank()) {
 		throw new GradleException("The MODRINTH_TOKEN environment variable is not set. Set it to a Modrinth personal access token with the \"Create versions\" and \"Write projects\" permissions.")
@@ -104,8 +126,8 @@ def checkModrinthBody = { Provider<String> body ->
 
 modrinth {
 	projectId = "uiutilsreworked"
-	versionNumber = project.version.toString()
-	versionName = "Release ${project.version}"
+	versionNumber = releaseTagName
+	versionName = releaseTitleText
 	versionType = "release"
 	environment = "client_only"
 	gameVersions = [project.proper_mc_version]
@@ -122,9 +144,10 @@ modrinth {
 
 def validateModrinthRelease = tasks.register("validateModrinthRelease") {
 	group = "publishing"
-	description = "Checks that the Modrinth token, the release summary and MODRINTH.md are set"
+	description = "Checks that this is a stable release on the right branch, and that the token, the release summary and MODRINTH.md are set"
 
 	doLast {
+		checkModrinthChannel()
 		checkModrinthToken(modrinthToken)
 		if (releaseSummary.getOrElse("").isEmpty()) {
 			throw new GradleException("release-summary.md is missing or empty. Write the summary of this release as short bullet points into release-summary.md in the project root.")
@@ -142,10 +165,13 @@ tasks.named("modrinth") {
 }
 
 tasks.named("modrinthSyncBody") {
-	description = "Replaces the description of the Modrinth page with MODRINTH.md"
+	description = "Replaces the description of the Modrinth page with MODRINTH.md (only on the latest branch)"
 	// Only after a successful upload, if both run
 	mustRunAfter "modrinth"
+	// The page describes the newest version, so a release for an older Minecraft version leaves it alone
+	onlyIf("the description is only synced from the '${stableBranchName}' branch") { currentBranch.get() == stableBranchName }
 	doFirst {
+		checkModrinthChannel()
 		checkModrinthToken(modrinthToken)
 		checkModrinthBody(modrinthBody)
 	}
@@ -159,7 +185,17 @@ tasks.register("publishModrinth") {
 
 abstract class GithubTask extends DefaultTask {
 	@Internal
-	abstract Property<String> getReleaseVersion()
+	abstract Property<String> getReleaseTag()
+
+	@Internal
+	abstract Property<String> getReleaseTitle()
+
+	// false for snapshots, pre-releases and release candidates
+	@Internal
+	abstract Property<Boolean> getStableMinecraft()
+
+	@Internal
+	abstract Property<String> getStableBranch()
 
 	@Internal
 	abstract Property<String> getRepository()
@@ -171,24 +207,27 @@ abstract class GithubTask extends DefaultTask {
 	ProviderFactory providerFactory
 
 	protected String run(String... command) {
-		return runAllowing(null, command)
+		def output = exec(command)
+		if (output.result.get().exitValue != 0) {
+			throw new GradleException("'${command.take(3).join(" ")}' failed: ${output.standardError.asText.get().trim()}")
+		}
+		return new String(output.standardOutput.asBytes.get(), "UTF-8").trim()
 	}
 
-	/** Runs the command; returns null instead of failing if its error output contains allowedError. */
-	protected String runAllowing(String allowedError, String... command) {
-		def output = providerFactory.exec {
+	protected boolean succeeds(String... command) {
+		return exec(command).result.get().exitValue == 0
+	}
+
+	protected String currentBranch() {
+		return run("git", "rev-parse", "--abbrev-ref", "HEAD")
+	}
+
+	private ExecOutput exec(String... command) {
+		return providerFactory.exec {
 			it.workingDir = projectDirectory.get().asFile
 			it.commandLine = command.toList()
 			it.ignoreExitValue = true
 		}
-		if (output.result.get().exitValue != 0) {
-			def error = output.standardError.asText.get().trim()
-			if (allowedError != null && error.contains(allowedError)) {
-				return null
-			}
-			throw new GradleException("'${command.take(3).join(" ")}' failed: ${error}")
-		}
-		return new String(output.standardOutput.asBytes.get(), "UTF-8").trim()
 	}
 }
 
@@ -209,8 +248,7 @@ abstract class GenerateGithubReleaseNotes extends GithubTask {
 
 		// Tags of releases are created on GitHub, so they may not exist locally yet
 		run("git", "fetch", "--quiet", "--tags", "origin")
-		// Before the first release the notes cover the whole history
-		def lastRelease = runAllowing("release not found", "gh", "release", "view", "--repo", repository.get(), "--json", "tagName", "--jq", ".tagName")
+		def lastRelease = previousRelease()
 		def range = lastRelease == null ? "HEAD" : "refs/tags/${lastRelease}..HEAD".toString()
 		def since = lastRelease == null ? "the first commit" : lastRelease
 
@@ -226,7 +264,25 @@ abstract class GenerateGithubReleaseNotes extends GithubTask {
 
 		def notes = "Summary:\n---\n${summaryText}\n\nDetailed Changelog:\n---\n${changes.join("\n")}\n"
 		notesFile.get().asFile.setText(notes.toString(), "UTF-8")
-		logger.lifecycle("Release notes for ${releaseVersion.get()} (changes since ${since}):\n\n${notes}")
+		logger.lifecycle("Release notes for ${releaseTag.get()} (changes since ${since}):\n\n${notes}")
+	}
+
+	// The newest GitHub release whose commit is part of this branch, so releases on other branches don't count.
+	// A stable release skips pre-releases: its notes cover everything since the last stable release.
+	private String previousRelease() {
+		def releases = run("gh", "release", "list", "--repo", repository.get(), "--limit", "200",
+				// no spaces or quotes in the filter: Windows would split it when passing it to gh
+				"--json", "tagName,isPrerelease,createdAt", "--jq", "sort_by(.createdAt)|reverse|.[]|[.tagName,.isPrerelease]|@tsv")
+		for (String line : releases.readLines()) {
+			def (tag, prerelease) = line.split("\t")
+			if (stableMinecraft.get() && prerelease == "true") {
+				continue
+			}
+			if (succeeds("git", "merge-base", "--is-ancestor", "refs/tags/${tag}".toString(), "HEAD")) {
+				return tag
+			}
+		}
+		return null
 	}
 }
 
@@ -234,9 +290,9 @@ abstract class GenerateGithubReleaseNotes extends GithubTask {
 abstract class ValidateGithubRelease extends GithubTask {
 	@TaskAction
 	void validate() {
-		def version = releaseVersion.get()
-		if (!run("git", "tag", "--list", version).isEmpty()) {
-			throw new GradleException("The tag ${version} already exists. Bump the version in gradle.properties.")
+		def tag = releaseTag.get()
+		if (!run("git", "tag", "--list", tag).isEmpty()) {
+			throw new GradleException("The tag ${tag} already exists. Bump the version in gradle.properties.")
 		}
 		if (!run("git", "status", "--porcelain").isEmpty()) {
 			throw new GradleException("There are uncommitted changes. Commit and push them first, so the released jar matches the tagged commit.")
@@ -257,20 +313,30 @@ abstract class PublishGithubRelease extends GithubTask {
 
 	@TaskAction
 	void publish() {
-		def version = releaseVersion.get()
-		def command = ["gh", "release", "create", version,
+		def tag = releaseTag.get()
+		def stable = stableMinecraft.get()
+		// Only a stable release from the stable branch becomes GitHub's "Latest" release
+		def latest = stable && currentBranch() == stableBranch.get()
+		def command = ["gh", "release", "create", tag,
 					   "--repo", repository.get(),
 					   "--target", run("git", "rev-parse", "HEAD"),
-					   "--title", "Release " + version,
-					   "--notes-file", notesFile.get().asFile.path]
+					   "--title", releaseTitle.get(),
+					   "--notes-file", notesFile.get().asFile.path,
+					   latest ? "--latest" : "--latest=false"]
+		if (!stable) {
+			command.add("--prerelease")
+		}
 		command.addAll(assets.files.collect { it.path })
-		logger.lifecycle("Published " + run(command as String[]))
+		logger.lifecycle("Published " + run(command as String[]) + (stable ? "" : " as a pre-release"))
 	}
 }
 
 tasks.withType(GithubTask).configureEach {
 	group = "publishing"
-	releaseVersion = project.version.toString()
+	releaseTag = releaseTagName
+	releaseTitle = releaseTitleText
+	stableMinecraft = isStableMinecraft
+	stableBranch = stableBranchName
 	repository = githubRepository
 	projectDirectory = layout.projectDirectory
 	providerFactory = providers
@@ -292,7 +358,7 @@ tasks.named("compileJava") { mustRunAfter validateGithubRelease }
 tasks.named("processResources") { mustRunAfter validateGithubRelease }
 
 def publishGithub = tasks.register("publishGithub", PublishGithubRelease) {
-	description = "Builds the mod and creates a GitHub release with the jars"
+	description = "Builds the mod and creates a GitHub release with the jars (a pre-release for snapshots, pre-releases and release candidates)"
 	dependsOn validateGithubRelease, "build"
 	notesFile = generateGithubReleaseNotes.flatMap { it.notesFile }
 	assets.from(tasks.named("jar"), tasks.named("sourcesJar"))
