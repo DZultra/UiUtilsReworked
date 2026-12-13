@@ -110,7 +110,7 @@ final class FabricatePacketWindow {
     }
 
     /**
-     * A two-column form of labelled inputs, finished by the shared send controls: how often to send, whether to
+     * A two-column form of labeled inputs, finished by the shared send controls: how often to send, whether to
      * delay, the send button and a status line.
      */
     private static final class PacketForm {

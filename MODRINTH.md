@@ -17,7 +17,7 @@ When you open any inventory or container, a column of buttons and a chat field a
 * **Send packets: true/false** sets whether the client sends `ServerboundContainerClickPacket`s and `ServerboundContainerButtonClickPacket`s at all.
 * **Delay packets: true/false** holds those packets back while it is on and sends them all at once when it is turned off.
 * **Save GUI** stores your current GUI. Press the **Restore Screen** key (`V` by default) to reopen it.
-* **Disconnect and send packets** sends all delayed packets and disconnects right afterwards (this can cause race conditions on non-vanilla servers).
+* **Disconnect and send packets** sends all delayed packets and disconnects right afterward (this can cause race conditions on non-vanilla servers).
 * **Fabricate packet** opens a window to build your own click and button click packets.
 * **Copy GUI Title JSON** copies the title of the current GUI as JSON.
 * The **chat box** lets you chat or run commands while a GUI is open.
@@ -27,6 +27,8 @@ In the bottom left corner, **Drop cursor item: true/false** sets whether clickin
 To the right of the buttons, **Sync Id** and **Revision** show the numbers the client and server use to keep GUI packets in sync. You need them for the Fabricate packet window, and they can be hidden in the settings.
 
 Books and lecterns get the same buttons. The sign editor gets **Close without packet** (closes the sign without sending its text) and **Disconnect**, and the in-bed screen gets **Client wake up** (wakes you up client-side only).
+
+Hold the **Reach Containers** key (unbound by default, so set it in the controls screen first) to see and open containers through walls. While it is held, chests, barrels, shulker boxes, ender chests, hoppers, furnaces, dispensers, droppers, crafters, brewing stands, chest boats and minecarts with a chest or hopper within 16 blocks are outlined: white for the one you are aiming at, green for those in reach, orange for those too far away and red for those that can't be opened because something blocks them, such as a chest under a solid block. Locked containers can't be recognized. A right click opens the white one, even with blocks or entities in between. Your reach stays the normal one, and attacking and mining still stop at the wall. Servers may block this or not allow it.
 
 The mod can also bypass server resource packs (see Configuration below).
 
@@ -49,14 +51,15 @@ The mod can also bypass server resource packs (see Configuration below).
 * `/uiutils config` opens the settings.
 * **Restore Screen** (`V` by default) reopens the GUI stored with **Save GUI**.
 * **Open Settings** (unbound by default) opens the settings.
+* **Reach Containers** (unbound by default) shows and opens containers through walls while it is held.
 
-Both keybinds can be changed in the vanilla controls screen under **UI Utils Reworked**. The commands are client-side only and also work from the chat box.
+All keybinds can be changed in the vanilla controls screen under **UI Utils Reworked**. The commands are client-side only and also work from the chat box.
 
 ## Configuration
 
 The settings can be changed via YACL (accessible through Mod Menu, `/uiutils config` and the Open Settings keybind) or at `minecraft/config/ui_utils_reworked.json5`.
 
-* Set `enabled` to `false` to turn the whole mod off. No buttons, overlay or chat box are shown, packets are no longer held back or blocked, delayed packets are dropped and resource packs are no longer bypassed. (true by default; every other option only applies while this is `true`)
+* Set `enabled` to `false` to turn the whole mod off. No buttons, overlay or chat box are shown, packets are no longer held back or blocked, delayed packets are dropped, resource packs are no longer bypassed and the Reach Containers key does nothing. (true by default; every other option only applies while this is `true`)
 * Set `showContainerInfo` to `false` to hide the Sync Id and Revision overlay. (true by default)
 * Set `containerScreens`, `bookScreens`, `signScreens` or `inBedScreen` to `false` to hide the buttons on container screens, books and lecterns, the sign editor or the in-bed screen. (all true by default)
 * Set `keepPacketToggles` to `true` to keep **Send packets** and **Delay packets** as they are when you leave a server. (false by default, so both are reset when you leave; they are always reset when the game restarts, and delayed packets are always dropped when you leave a server)

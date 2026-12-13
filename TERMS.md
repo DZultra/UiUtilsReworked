@@ -1,6 +1,6 @@
 # Terms of Use – UI Utils Reworked
 
-*Last updated: 11 December 2026*
+*Last updated: December 13, 2026*
 
 These terms apply to **UI Utils Reworked** (the "Mod"), a client-side [Fabric](https://fabricmc.net/) mod for Minecraft: Java Edition, developed and published free of charge as a hobby project by **DZultra** ("I", "me"). The Mod is a rework of the original UI-Utils mod.
 
@@ -21,6 +21,7 @@ Among other things, the Mod can:
 - build and send container click and button click packets by hand;
 - save a GUI and reopen it later, and show the container's sync ID and revision;
 - let you chat while a GUI is open and copy a GUI's title as JSON;
+- show nearby containers through walls and open them within normal reach, while a key is held;
 - close a sign editor without sending its text, and wake up from a bed client-side only;
 - report a server's resource pack as loaded without downloading it (off by default).
 
@@ -52,7 +53,7 @@ Do not use the Mod to:
 - bypass a server's resource pack where the operator does not allow it;
 - do anything that is illegal where you or the server are located.
 
-You are responsible for how you use the Mod. Server operators may detect its behaviour and may kick or ban you or take other measures. Depending on the circumstances, misusing it can also have legal consequences for you. I cannot reverse bans or other measures taken against you.
+You are responsible for how you use the Mod. Server operators may detect its behavior and may kick or ban you or take other measures. Depending on the circumstances, misusing it can also have legal consequences for you. I cannot reverse bans or other measures taken against you.
 
 ## 5. Third-party statements about the Mod
 

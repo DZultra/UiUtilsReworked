@@ -4,6 +4,7 @@ import net.dzultra.ui_utils_reworked.commands.ModCommands;
 import net.dzultra.ui_utils_reworked.config.ModConfig;
 import net.dzultra.ui_utils_reworked.keybinds.KeybindHandler;
 import net.dzultra.ui_utils_reworked.keybinds.ModKeybinds;
+import net.dzultra.ui_utils_reworked.util.ContainerReach;
 import net.dzultra.ui_utils_reworked.util.CursorItemDrop;
 import net.dzultra.ui_utils_reworked.util.SavedScreen;
 import net.dzultra.ui_utils_reworked.util.UiPackets;
@@ -24,6 +25,7 @@ public class UiUtilsReworkedClient implements ClientModInitializer {
         UiPackets.register();
         SavedScreen.register();
         CursorItemDrop.register();
+        ContainerReach.register();
         ModCommands.registerCommands();
 
         // Minecraft's Main forces headless mode, but AWT only reads the property once it is first used,

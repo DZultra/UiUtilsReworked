@@ -11,7 +11,8 @@
     "ClientCommonPacketListenerImplMixin",
     "ConnectionMixin",
     "CreativeModeInventoryScreenMixin",
-    "InBedChatScreenMixin"
+    "InBedChatScreenMixin",
+    "MinecraftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

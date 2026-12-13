@@ -8,7 +8,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class ConfigScreenFactory {
     public static Screen create(@Nullable Screen parent) {
-        // every other option is greyed out while this one is off, so the categories need the same instance
+        // every other option is grayed out while this one is off, so the categories need the same instance
         Option<Boolean> enabled = ModConfig.createEnabledOption();
         return YetAnotherConfigLib.createBuilder()
                 .title(Component.translatable("ui_utils_reworked.config.title"))

@@ -137,7 +137,7 @@ public class ModConfig {
         return listOption.get();
     }
 
-    // greys the option out while "Enabled" is switched off in the screen, before it is even saved
+    // grays the option out while "Enabled" is switched off in the screen, before it is even saved
     public static <T extends Option<?>> T requiresEnabled(T option, Option<Boolean> enabled) {
         option.setAvailable(enabled.pendingValue());
         enabled.addEventListener((enabledOption, event) -> option.setAvailable(enabledOption.pendingValue()));
