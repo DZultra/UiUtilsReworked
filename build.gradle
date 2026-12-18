@@ -76,8 +76,8 @@ tasks.withType(JavaCompile).configureEach {
 // Custom AI-made gradle Tasks for Github and Modrinth publishing
 def githubRepository = "DZultra/UiUtilsReworked"
 
-// Release channels: the "latest" branch holds the current stable Minecraft version. Branches for an upcoming
-// Minecraft version (snapshots, pre-releases, release candidates) only get GitHub pre-releases; Modrinth only gets
+// Release channels: the "latest" branch holds the current stable Minecraft version. The "dev" branch for an upcoming
+// Minecraft version (snapshots, pre-releases, release candidates) only gets GitHub pre-releases; Modrinth only gets
 // builds for stable Minecraft versions, from "latest" or from a branch named after that version (fixes for an older one).
 def stableBranchName = "latest"
 def minecraftVersion = project.minecraft_version.toString()

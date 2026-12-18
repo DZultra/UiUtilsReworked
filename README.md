@@ -61,14 +61,14 @@ The settings can be changed via YACL (accessible through Mod Menu, `/uiutils con
 
 | Minecraft Version | Supported                          |
 |-------------------|------------------------------------|
-| 26.4+             | ✅                                 |
-| 26.1.2 - 26.3     | ❌ (older releases, not supported) |
+| 26.4.1+           | ✅                                 |
+| 26.1.2 - 26.4     | ❌ (older releases, not supported) |
 
 ## Dependencies
 
 | Fabric API          | YetAnotherConfigLib   | Mod Menu (Optional) |
 |---------------------|-----------------------|---------------------|
-| \>=0.169.4+26.4     | \>=3.9.12+26.4-fabric | \>=22.0.0-rc.1      |
+| \>=0.170.0+26.4.1   | \>=3.9.12+26.4-fabric | \>=22.0.0-rc.2      |
 
 ## License & Terms
 

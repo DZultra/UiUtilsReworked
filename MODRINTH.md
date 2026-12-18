@@ -37,7 +37,7 @@ The mod can also bypass server resource packs (see Configuration below).
 | Minecraft Version      | Supported                          |
 |------------------------|------------------------------------|
 | {{proper_mc_version}}+ | ✅                                 |
-| 26.1.2 - 26.3          | ❌ (older releases, not supported) |
+| 26.1.2 - 26.4          | ❌ (older releases, not supported) |
 
 ## Dependencies
 
