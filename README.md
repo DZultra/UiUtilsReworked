@@ -68,7 +68,7 @@ The settings can be changed via YACL (accessible through Mod Menu, `/uiutils con
 
 | Fabric API          | YetAnotherConfigLib   | Mod Menu (Optional) |
 |---------------------|-----------------------|---------------------|
-| \>=0.170.0+26.4.1   | \>=3.9.12+26.4-fabric | \>=22.0.0-rc.2      |
+| \>=0.170.0+26.4.1   | \>=3.9.12+26.4-fabric | \>=22.0.0-rc.3      |
 
 ## License & Terms
 
